@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>银行面试演示 — 数据入库与 SQL</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>银行面试演示</h1>
+      <p>加载样例 JSON 并入库，或手写 SQL；仅 SELECT，仅用于本地面试。</p>
+    </header>
+    <main>
+      <section class="panel" aria-labelledby="ingest-title">
+        <h2 id="ingest-title">样例数据入库</h2>
+        <textarea
+          id="json-input"
+          placeholder="点击「加载样例」或粘贴与 Kafka 相同格式的 JSON 批次"
+          spellcheck="false"
+        ></textarea>
+        <div class="toolbar">
+          <button type="button" id="btn-load-sample" class="secondary">加载样例</button>
+          <button type="button" id="btn-ingest">提交入库</button>
+        </div>
+        <div id="ingest-msg" class="msg" role="status"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="sql-title">
+        <h2 id="sql-title">SQL 查询</h2>
+        <textarea id="sql-input" spellcheck="false"></textarea>
+        <div class="toolbar">
+          <button type="button" id="btn-query">执行查询</button>
+        </div>
+        <p class="hint">表名：<code>accounts</code>、<code>account_transactions</code>（Hibernate 默认 snake_case）。</p>
+        <div id="sql-msg" class="msg" role="status"></div>
+        <div id="result-wrap" class="table-wrap" style="display: none">
+          <table id="result-table"></table>
+        </div>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
