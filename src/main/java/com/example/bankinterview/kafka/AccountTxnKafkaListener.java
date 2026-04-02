@@ -24,7 +24,7 @@ public class AccountTxnKafkaListener {
             log.info("Ingested batch for account {}", dto.getAccountNo());
         } catch (Exception e) {
             log.error("Failed to process Kafka message: {}", e.getMessage(), e);
-            throw e;
+            throw new RuntimeException(e);
         }
     }
 }
