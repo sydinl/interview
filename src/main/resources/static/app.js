@@ -22,8 +22,32 @@ document.getElementById("btn-load-sample").addEventListener("click", async () =>
     if (!r.ok) throw new Error(await r.text());
     const text = await r.text();
     document.getElementById("json-input").value = text;
+    showMsg(msg, "已加载一条随机 JSON（每次不同）", true);
   } catch (e) {
     showMsg(msg, "加载样例失败: " + e.message, false);
+  }
+});
+
+document.getElementById("btn-publish-kafka").addEventListener("click", async () => {
+  const msg = document.getElementById("ingest-msg");
+  hideMsg(msg);
+  try {
+    const r = await fetch("/api/demo/publish-to-kafka", { method: "POST" });
+    const text = await r.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      showMsg(msg, "响应异常: " + text, false);
+      return;
+    }
+    if (!r.ok) {
+      showMsg(msg, data.message || text, false);
+      return;
+    }
+    showMsg(msg, data.message || "已请求发送；若 Broker 未启动请查看日志", true);
+  } catch (e) {
+    showMsg(msg, "请求失败: " + e.message, false);
   }
 });
 

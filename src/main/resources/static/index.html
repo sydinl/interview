@@ -9,18 +9,24 @@
   <body>
     <header>
       <h1>银行面试演示</h1>
-      <p>加载样例 JSON 并入库，或手写 SQL；仅 SELECT，仅用于本地面试。</p>
+      <p>加载样例为<strong>随机生成</strong>；可再向 Kafka 发一条随机消息。SQL 区仅 SELECT，仅用于本地面试。</p>
+      <p class="header-links">
+        <a href="/h2-console" target="_blank" rel="noopener noreferrer">H2 控制台</a>
+        <span class="header-links-hint"
+          >新标签打开；JDBC URL 填 <code>jdbc:h2:mem:bankdb</code>，用户 <code>sa</code>，密码留空。</span>
+      </p>
     </header>
     <main>
       <section class="panel" aria-labelledby="ingest-title">
         <h2 id="ingest-title">样例数据入库</h2>
         <textarea
           id="json-input"
-          placeholder="点击「加载样例」或粘贴与 Kafka 相同格式的 JSON 批次"
+          placeholder="点击「加载随机样例」每次生成新 JSON；亦可粘贴与 Kafka 相同格式的批次"
           spellcheck="false"
         ></textarea>
         <div class="toolbar">
-          <button type="button" id="btn-load-sample" class="secondary">加载样例</button>
+          <button type="button" id="btn-load-sample" class="secondary">加载随机样例</button>
+          <button type="button" id="btn-publish-kafka" class="secondary">向 Kafka 发一条随机</button>
           <button type="button" id="btn-ingest">提交入库</button>
         </div>
         <div id="ingest-msg" class="msg" role="status"></div>

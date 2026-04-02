@@ -2,14 +2,21 @@
 
 JDK 17, Spring Boot 3, consume JSON batches from Kafka, persist **accounts** and **account_transactions**, optional read-only report API.
 
+**面试者实现说明（本题已去掉核心代码）**：见 [INTERVIEW.md](INTERVIEW.md)。完成 `AccountTxnIngestService` 后，下方 Web 演示页的「提交入库」才会真正写入 H2。
+
 ## Web demo (no Kafka required)
 
 Open **`http://localhost:8080/`** after starting the app.
 
-- **加载样例 / 提交入库**: calls `GET /api/demo/sample` and `POST /api/demo/ingest` (same payload as Kafka; writes to H2).
+- **加载随机样例 / 提交入库**: `GET /api/demo/sample` 每次返回**新生成**的一条随机 JSON（与发往 Kafka 的结构一致）；`POST /api/demo/ingest` 写入 H2（实现 `ingest` 后生效）。
+- **向 Kafka 发一条随机**: `POST /api/demo/publish-to-kafka`，便于 Broker 已就绪时再补发消息。
 - **执行查询**: `POST /api/demo/query` runs **SELECT-only** SQL (basic validation; **local interview use only**, not for production or public networks).
 
-You can still use Kafka and the H2 console as below; the page is an alternative way to load sample data and run SQL.
+## Random samples to Kafka (startup)
+
+若已配置并连上 Kafka（`localhost:9092`），应用启动约 **`app.demo.startup-publish-delay-ms`（默认 5000ms）** 后，会自动向 `bank-txn-events` 发送 **`app.demo.startup-publish-count`（默认 3）** 条随机 JSON，便于面试者实现消费端时 Topic 内已有数据。可在 [`application.yml`](src/main/resources/application.yml) 中关闭或调整：`app.demo.publish-random-on-startup: false`。**本地未启动 Kafka 时建议设为 `false`**，以免每条发送最多等待约 15 秒才超时。
+
+You can still use Kafka console and the H2 console as below.
 
 ## Run Kafka (Docker)
 
@@ -38,17 +45,13 @@ Default topic name: `bank-txn-events` (see `application.yml` → `app.kafka.topi
 
 ### Send a sample message (Kafka console producer)
 
-With the stack running:
+应用启动后会**自动发送随机 JSON**（见上一节）；也可用手动方式：
 
 ```bash
 docker compose exec kafka kafka-console-producer --bootstrap-server kafka:29092 --topic bank-txn-events
 ```
 
-A one-line sample file is in [`examples/sample-batch.json`](examples/sample-batch.json). Paste one JSON object per line (single line, no line breaks inside the message):
-
-```json
-{"accountNo":"6222021234567890","customerId":"C100","currency":"CNY","accountType":"SAVINGS","transactions":[{"txnRef":"TXN-001","txnType":"CREDIT","amount":5000.00,"valueDate":"2026-04-01","narrative":"工资"},{"txnRef":"TXN-002","txnType":"DEBIT","amount":100.00,"valueDate":"2026-04-01","narrative":"ATM取款"}]}
-```
+[`examples/sample-batch.json`](examples/sample-batch.json) 为**固定结构示例**（一行一条），可复制粘贴；字段含义与随机生成器一致。
 
 ## H2 console
 
@@ -62,7 +65,7 @@ A one-line sample file is in [`examples/sample-batch.json`](examples/sample-batc
 GET http://localhost:8080/reports/summary-by-customer
 ```
 
-Returns JSON: credit (`txn_type = CREDIT`) totals grouped by `customer_id` (JPQL implementation).
+面试者实现报表查询前，该接口返回空列表；也可使用 Web 页「执行查询」或 H2 控制台写 SQL 验证。
 
 ---
 
@@ -102,6 +105,8 @@ Insert several `accounts` (different `customer_id` / `account_type`) and multipl
 - `com.example.bankinterview.dto` — JSON DTOs
 - `com.example.bankinterview.kafka` — `@KafkaListener`
 - `com.example.bankinterview.service` — transactional ingest
-- `com.example.bankinterview.web` — report REST
+- `com.example.bankinterview.web` — report REST（面试者选做）
+- `com.example.bankinterview.demo` — random batch generator + Kafka sample publisher
 - `com.example.bankinterview.web.demo` — HTTP sample ingest + ad-hoc SELECT API
 - `src/main/resources/static` — interview demo page (`/`)
+- [INTERVIEW.md](INTERVIEW.md) — 面试者须完成项说明
