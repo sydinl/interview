@@ -1,20 +1,15 @@
 package com.example.bankinterview.service;
 
-import com.example.bankinterview.domain.Account;
-import com.example.bankinterview.domain.AccountStatus;
-import com.example.bankinterview.domain.AccountTransaction;
-import com.example.bankinterview.domain.AccountType;
 import com.example.bankinterview.dto.AccountTxnBatchDto;
-import com.example.bankinterview.dto.TransactionLineDto;
 import com.example.bankinterview.repository.AccountRepository;
 import com.example.bankinterview.repository.AccountTransactionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
-import java.util.Objects;
-
+/**
+ * 面试者实现：账户头 + 交易明细落库，保证事务与 txn_ref 幂等。
+ */
 @Service
 @RequiredArgsConstructor
 public class AccountTxnIngestService {
@@ -24,52 +19,11 @@ public class AccountTxnIngestService {
 
     @Transactional
     public void ingest(AccountTxnBatchDto dto) {
-        Objects.requireNonNull(dto.getAccountNo(), "accountNo");
-        Objects.requireNonNull(dto.getCustomerId(), "customerId");
-        Objects.requireNonNull(dto.getCurrency(), "currency");
-        if (dto.getTransactions() == null || dto.getTransactions().isEmpty()) {
-            throw new IllegalArgumentException("transactions must not be empty");
-        }
-
-        AccountType type = dto.getAccountType() != null ? dto.getAccountType() : AccountType.SAVINGS;
-
-        Account account = accountRepository.findByAccountNo(dto.getAccountNo()).orElseGet(() -> {
-            Account a = new Account();
-            a.setCustomerId(dto.getCustomerId());
-            a.setAccountNo(dto.getAccountNo());
-            a.setAccountType(type);
-            a.setCurrency(dto.getCurrency());
-            a.setOpenedAt(Instant.now());
-            a.setStatus(AccountStatus.ACTIVE);
-            return a;
-        });
-
-        for (TransactionLineDto line : dto.getTransactions()) {
-            if (line.getTxnRef() == null || line.getTxnRef().isBlank()) {
-                throw new IllegalArgumentException("txnRef required on each line");
-            }
-            if (line.getTxnType() == null) {
-                throw new IllegalArgumentException("txnType required on each line");
-            }
-            if (line.getAmount() == null) {
-                throw new IllegalArgumentException("amount required on each line");
-            }
-            if (line.getValueDate() == null) {
-                throw new IllegalArgumentException("valueDate required on each line");
-            }
-            if (accountTransactionRepository.existsByTxnRef(line.getTxnRef())) {
-                continue;
-            }
-            AccountTransaction tx = new AccountTransaction();
-            tx.setAccount(account);
-            tx.setTxnRef(line.getTxnRef());
-            tx.setTxnType(line.getTxnType());
-            tx.setAmount(line.getAmount());
-            tx.setValueDate(line.getValueDate());
-            tx.setNarrative(line.getNarrative());
-            account.getTransactions().add(tx);
-        }
-
-        accountRepository.save(account);
+        // TODO 面试者:
+        // 1. 校验 dto 必填字段与 transactions 非空
+        // 2. 按 accountNo findByAccountNo；不存在则创建 Account（openedAt、status 等）
+        // 3. 对每条明细：若 txn_ref 已存在则跳过；否则 new AccountTransaction 并关联 Account，保存
+        // 4. 可使用 accountRepository.save(account) 级联保存，或自行拆分调用
+        throw new UnsupportedOperationException("请实现 AccountTxnIngestService.ingest — 详见 INTERVIEW.md");
     }
 }
